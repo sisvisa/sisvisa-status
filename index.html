@@ -47,6 +47,12 @@ fetch("s/"+c+".json?"+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).th
  if(d.tipo=="Documento")h+='<div class="l"><span>Protocolo</span><span>'+String(d.numero).replace(/</g,"&lt;")+'</span></div>';
  if(v)h+='<div class="l"><span>'+rot+'</span><span>'+br(v)+'</span></div>';
  const e=d.exigencias;if(e&&e.total){h+='<div class="l"><span>Exigências</span><span>'+e.total+' ('+e.cumpridas+' cumprida(s), '+e.pendentes+' pendente(s)'+(e.prorrogadas?', '+e.prorrogadas+' prorrogada(s)':'')+(e.descumpridas?', '+e.descumpridas+' descumprida(s)':'')+')</span></div>'}
+ const it=d.itens;if(it&&it.length){let prox="";it.forEach(x=>{if(x.venc&&x.st!="Cumprida"&&x.st!="Descumprida"&&dias(x.venc)>=0&&(!prox||x.venc<prox))prox=x.venc});
+ h+='<div style="margin-top:14px;font-size:14px;font-weight:700;color:#0F4C81">Prazo por exigência</div>';
+ it.forEach(x=>{let t,c="#5F6368",w="";if(x.st=="Cumprida"){t="&#10004; Cumprida";c="#1B5E20"}else if(x.st=="Descumprida"){t="Descumprida";c="#B71C1C"}
+ else if(x.venc){const n=dias(x.venc);if(n<0){t="Prazo encerrado em "+br(x.venc);c="#B71C1C"}else{t=(x.st=="Prorrogada"?"Prorrogada até ":"Até ")+br(x.venc)+(n==0?" (hoje)":"");c="#7A5B00";if(x.venc==prox){w=";font-weight:700";t+=" &middot; próximo prazo"}}}
+ else t=x.pz||"Sem prazo";
+ h+='<div class="l"><span>Item '+x.n+'</span><span style="color:'+c+w+'">'+t+'</span></div>'});}
  const m=d.medida;if(m){let t="Prazo a contar do recebimento",c="#7A5B00";if(m.ativa){t="Ativa";c="#B71C1C"}else if(m.fim){const n=dias(m.fim);if(n<0){t="Prazo encerrado em "+br(m.fim);c="#B71C1C"}else{t="Prazo até "+br(m.fim)}}
  h+='<div class="l"><span>Medida Cautelar</span><span style="color:'+c+'">'+t+'</span></div>'}
  if(d.instancia)h+='<div class="l"><span>Instância</span><span>'+d.instancia+'</span></div>';
