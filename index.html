@@ -15,9 +15,11 @@ const c=new URLSearchParams(location.search).get("c")||"";
 const b=document.getElementById("b");
 function br(iso){if(!iso)return"";const p=iso.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 function erro(t){b.innerHTML='<div class="s mut">'+t+'</div>'}
-function dias(iso){return Math.round((new Date(iso+"T00:00:00")-new Date(new Date().toISOString().slice(0,10)+"T00:00:00"))/864e5)}
+let OFF=0;
+function hoje(){try{return new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Sao_Paulo"}).format(new Date(Date.now()+OFF))}catch(e){const n=new Date(Date.now()+OFF);return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")}}
+function dias(iso){return Math.round((Date.parse(iso+"T00:00:00Z")-Date.parse(hoje()+"T00:00:00Z"))/864e5)}
 if(!/^[a-z0-9]{6,40}$/.test(c)){erro("Código inválido.")}else{
-fetch("s/"+c+".json?"+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+fetch("s/"+c+".json?"+Date.now()).then(r=>{if(!r.ok)throw 0;try{const sd=r.headers.get("Date");if(sd){const t=Date.parse(sd);if(t)OFF=t-Date.now()}}catch(e){}return r.json()}).then(d=>{
  if(d.removido){erro("Documento não encontrado.");return}
  document.getElementById("org").textContent=d.orgao||"Vigilância Sanitária";
  document.getElementById("tit").textContent=d.tipo+" nº "+d.numero;
@@ -51,7 +53,7 @@ fetch("s/"+c+".json?"+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).th
  h+='<div style="margin-top:14px;font-size:14px;font-weight:700;color:#0F4C81">Prazo por exigência</div>';
  it.forEach(x=>{let t,c="#5F6368",w="";if(x.st=="Cumprida"){t="&#10004; Cumprida";c="#1B5E20"}else if(x.st=="Descumprida"){t="Descumprida";c="#B71C1C"}
  else if(x.venc){const n=dias(x.venc);if(n<0){t="Prazo encerrado em "+br(x.venc);c="#B71C1C"}else{t=(x.st=="Prorrogada"?"Prorrogada até ":"Até ")+br(x.venc)+(n==0?" (hoje)":"");c="#7A5B00";if(x.venc==prox){w=";font-weight:700";t+=" &middot; próximo prazo"}}}
- else t=x.pz||"Sem prazo";
+ else t=String(x.pz||"Sem prazo").replace(/&/g,"&amp;").replace(/</g,"&lt;");
  h+='<div class="l"><span>Item '+x.n+'</span><span style="color:'+c+w+'">'+t+'</span></div>'});}
  const m=d.medida;if(m){let t="Prazo a contar do recebimento",c="#7A5B00";if(m.ativa){t="Ativa";c="#B71C1C"}else if(m.fim){const n=dias(m.fim);if(n<0){t="Prazo encerrado em "+br(m.fim);c="#B71C1C"}else{t="Prazo até "+br(m.fim)}}
  h+='<div class="l"><span>Medida Cautelar</span><span style="color:'+c+'">'+t+'</span></div>'}
